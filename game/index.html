@@ -42,8 +42,9 @@
   #feverBadge.on { display:block; animation: feverPulse .7s infinite alternate; }
   @keyframes feverPulse { from{transform:scale(1)} to{transform:scale(1.09)} }
   #atlasTray { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:linear-gradient(180deg,#1d2f52,#16233f); border:3px solid #d9a441; border-radius:14px; padding:8px 14px; margin-top:10px; min-height:52px; }
-  .atlasTitle { font-size:17px; font-weight:900; letter-spacing:1px; color:#ffd97a; white-space:nowrap; }
-  .atlasChip { font-size:16px; font-weight:900; color:#fff; background:#27406e; border:3px solid #3fd68f; border-radius:999px; padding:4px 13px; white-space:nowrap; }
+  .atlasTitle { font-size:16px; font-weight:900; letter-spacing:1px; color:#ffd97a; white-space:nowrap; }
+  .atlasChip { font-size:15px; font-weight:900; color:#fff; background:#27406e; border:3px solid #3fd68f; border-radius:999px; padding:3px 10px; white-space:nowrap; }
+  .scaleBanner { font-size:26px; font-weight:900; letter-spacing:1px; color:#231603; background:linear-gradient(90deg,#ffd23f,#f2a65a); border:3px solid #fff3b0; border-radius:999px; padding:7px 22px; margin:10px auto 4px; width:fit-content; }
   .atlasChip.hiddenChip { color:#7d93b5; border-color:#3a4f78; background:#101c33; }
   .recapChips { display:flex; justify-content:center; gap:9px; flex-wrap:wrap; margin:10px 0 4px; }
   .bigChip { font-size:19px; padding:6px 16px; }
@@ -57,13 +58,17 @@
   .card p { font-size:19px; line-height:1.45; color:#e8f1fb; margin:10px 0; }
   .card .bigBtn { font-size:23px; padding:14px 30px; margin:8px 6px; border-radius:16px; background:#d9a441; color:#231603; }
   .card .ghostBtn { font-size:19px; padding:12px 22px; margin:8px 6px; }
-  #mapGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:16px 0; }
-  .mapNode { border:3px solid #d9a441; border-radius:16px; padding:12px 6px; background:#27406e; cursor:pointer; }
+  #mapOverlay .card { padding:14px 26px 16px; }
+  #mapOverlay h2 { font-size:34px; }
+  #mapOverlay .scaleBanner { margin:6px auto 2px; font-size:24px; padding:5px 20px; }
+  #mapOverlay p { margin:6px 0; }
+  #mapGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0; }
+  .mapNode { border:3px solid #d9a441; border-radius:14px; padding:7px 4px; background:#27406e; cursor:pointer; }
   .mapNode.locked { opacity:.45; cursor:default; }
-  .mapNode .num { font-size:13px; letter-spacing:2px; color:#9fd8e8; font-weight:800; }
-  .mapNode .nm { font-size:19px; font-weight:900; color:#fff; line-height:1.15; min-height:44px; display:flex; align-items:center; justify-content:center;}
-  .mapNode .stars { font-size:26px; color:#ffd97a; letter-spacing:3px; }
-  .mapNode .diffs { font-size:14px; color:#cfe3f5; font-weight:700; }
+  .mapNode .num { font-size:12px; letter-spacing:2px; color:#9fd8e8; font-weight:800; }
+  .mapNode .nm { font-size:17px; font-weight:900; color:#fff; line-height:1.12; min-height:38px; display:flex; align-items:center; justify-content:center;}
+  .mapNode .stars { font-size:22px; color:#ffd97a; letter-spacing:3px; line-height:1.1; }
+  .mapNode .diffs { font-size:13px; color:#cfe3f5; font-weight:700; }
   .starsBig { font-size:84px; color:#ffd97a; letter-spacing:14px; text-shadow:0 4px 0 #7a4d12; line-height:1.1;}
   .summaryGrid { display:flex; justify-content:center; gap:34px; flex-wrap:wrap; margin:12px 0; }
   .summaryGrid .stat .value { font-size:42px; }
@@ -80,7 +85,7 @@
 <body>
 <div id="app">
   <header id="hud">
-    <div id="brand">MIRROR ISLES<small>SPOT THE DIFFERENCE</small></div>
+    <div id="brand">MIRROR ISLES<small>8 SCENES · 145 DIFFS · 9 TRICKS</small></div>
     <div class="stat"><div class="label">LEFT TO FIND</div><div class="value" id="remainingValue">5</div></div>
     <div class="stat"><div class="label">SCORE</div><div class="value" id="scoreValue">0</div></div>
     <div class="stat"><div class="label">STREAK</div><div class="value" id="streakValue">×1</div></div>
@@ -113,26 +118,31 @@
 <div class="overlay" id="titleOverlay">
   <div class="card">
     <h1>🏮 MIRROR ISLES 🏮</h1>
-    <p>Every island in the archipelago has a twin — almost. Two pictures, side by side,
-       hiding <b>5 to 10 differences</b>: a lantern gone, a boat repainted, a cat that moved.</p>
+    <div class="scaleBanner">8 SCENES · 16 LEVELS · 145 DIFFERENCES · 9 TRICKS · 12 SYSTEMS</div>
+    <p>Every scene has a twin — almost. Two pictures, side by side, hiding
+       <b>6 to 12 differences</b>: a lantern gone, a boat repainted, a cat that moved,
+       a pumpkin tilted, a turtle that lost its shadow.</p>
     <p>Click either picture to ring a difference. Chain finds to raise your <b>streak multiplier</b> —
-       at a 3-streak <b>🔥 FEVER</b> pays +150 and extra seconds per find. Every trick you catch
-       (👻 vanished · ✨ appeared · 🎨 recolored · 🧭 moved · 🔎 grew · 🌀 flipped) collects into your
-       <b>📖 Diff Atlas</b>. Spend <b>hints</b> when stuck, open the <b>zoom lens</b> for the sneaky ones.
+       at a 3-streak <b>🔥 FEVER</b> pays +150 and extra seconds, and every third link banks
+       <b>⏱ +10s chain bonus</b>. Every trick you catch
+       (👻 vanished · ✨ appeared · 🎨 recolored · 🧭 moved · 🔎 grew · 🌀 flipped ·
+       🔄 tilted · 🌑 no shadow · 🦓 striped) collects into your <b>📖 Diff Atlas</b>.
+       Spend <b>💡 hint pulses</b> when stuck, open the <b>🔍 zoom lens</b> for the sneaky ones.
        A wrong click costs <b>5 seconds</b> and breaks your streak. Finish with no mistakes and no hints
-       for the <b>🏅 PERFECT ISLAND +500</b> badge and <b>3 stars</b>.</p>
+       for the <b>🏅 PERFECT ISLAND +500</b> badge and <b>⭐⭐⭐ 3 stars</b>.</p>
     <p><kbd>←↑↓→</kbd> move the ring cursor · <kbd>Enter</kbd> mark · <kbd>Tab</kbd> switch picture ·
        <kbd>H</kbd> hint · <kbd>Z</kbd> zoom lens · <kbd>P</kbd> pause</p>
     <button class="bigBtn" id="playBtn">▶ Play campaign</button>
     <button class="ghostBtn" id="blitzBtn">⚡ Blitz 90s</button>
     <button class="ghostBtn" id="dailyBtn">📅 Daily twin</button>
-    <p style="font-size:15px;color:#9fd8e8">12 levels · 6 twin islands · seeded scenes, same seed = same puzzle</p>
+    <p style="font-size:16px;color:#9fd8e8;font-weight:800">🏮 Harbor · 🌻 Market · 🫖 Kitchen · 🔭 Observatory · 🐪 Desert · ⛄ Snow · 🐠 Reef · 🎡 Fair</p>
   </div>
 </div>
 
 <div class="overlay" id="mapOverlay">
   <div class="card">
     <h2>🗺 Twin Island Map</h2>
+    <div class="scaleBanner">16 LEVELS · 8 SCENES · 145 DIFFERENCES</div>
     <p id="mapSummary">Earn stars to unlock the next island.</p>
     <div id="mapGrid"></div>
     <button class="ghostBtn" id="mapBlitzBtn">⚡ Blitz 90s</button>
@@ -154,6 +164,7 @@
     </div>
     <p id="completeNote"></p>
     <div id="atlasRecap"></div>
+    <div class="scaleBanner">9 TRICKS · 12 SYSTEMS · 145 DIFFERENCES</div>
     <button class="ghostBtn" id="replayBtn">↻ Replay</button>
     <button class="ghostBtn" id="completeMapBtn">🗺 Map</button>
     <button class="bigBtn" id="nextBtn">Next island ▶</button>

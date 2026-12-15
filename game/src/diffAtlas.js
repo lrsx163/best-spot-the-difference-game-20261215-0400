@@ -1,7 +1,8 @@
-// Difference Atlas: every kind of twin-trick gets a named badge — vanished,
-// appeared, recolored, moved, grew, pattern-flipped. Found tricks collect into
-// the atlas tray under the panels; the level recap replays the full set, so a
-// player learns what kinds of differences are still hiding.
+// Difference Atlas: all nine twin-tricks get a named badge — vanished,
+// appeared, recolored, moved, grew, pattern-flipped, tilted, shadow-stolen,
+// stripe-painted. Found tricks collect into the atlas tray under the panels;
+// the level recap replays the full set, so a player learns what kinds of
+// differences are still hiding.
 
 export const DIFF_KIND_META = {
   removed: { icon: "👻", verb: "VANISHED", color: "#9fd8e8" },
@@ -10,6 +11,9 @@ export const DIFF_KIND_META = {
   moved: { icon: "🧭", verb: "MOVED", color: "#ffd23f" },
   resized: { icon: "🔎", verb: "GREW", color: "#f2a65a" },
   pattern: { icon: "🌀", verb: "FLIPPED", color: "#7a5fd0" },
+  rotated: { icon: "🔄", verb: "TILTED", color: "#2ea8c9" },
+  shadowless: { icon: "🌑", verb: "NO SHADOW", color: "#b8c4d8" },
+  striped: { icon: "🦓", verb: "STRIPED", color: "#ff8f6b" },
 };
 
 export function diffKindMeta(kind) {

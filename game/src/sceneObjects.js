@@ -11,13 +11,15 @@ export const OBJECT_COLORS = [
   "#7a5fd0", "#ef7aa5", "#f4f1de", "#e07a3f", "#4a7fd6",
 ];
 
+// Bold sizes only: every object reads at a glance, even in a small cell.
 export const KIND_SIZE = {
-  house: 66, lighthouse: 54, boat: 60, lantern: 36, cat: 40, bird: 36, barrel: 38,
-  flag: 42, crate: 40, seagull: 38, stall: 66, tree: 60, umbrella: 54, flowerpot: 38,
-  dog: 44, window: 56, shelf: 60, teapot: 40, chair: 46, plant: 42, clock: 44,
-  mug: 34, cake: 42, dome: 66, telescope: 54, pine: 58, star: 34, planet: 46,
-  owl: 40, moon: 50, tent: 64, camel: 62, cactus: 46, palm: 62, sun: 52,
-  snowman: 52, sled: 50,
+  house: 70, lighthouse: 58, boat: 64, lantern: 42, cat: 46, bird: 42, barrel: 44,
+  flag: 48, crate: 46, seagull: 44, stall: 70, tree: 64, umbrella: 58, flowerpot: 44,
+  dog: 50, window: 60, shelf: 64, teapot: 46, chair: 52, plant: 48, clock: 50,
+  mug: 42, cake: 48, dome: 70, telescope: 58, pine: 62, star: 42, planet: 52,
+  owl: 46, moon: 54, tent: 68, camel: 66, cactus: 52, palm: 66, sun: 56,
+  snowman: 56, sled: 54, fish: 52, turtle: 58, coral: 54, shell: 46, anchor: 54,
+  ferris: 72, balloon: 56, pumpkin: 50, kite: 52, mushroom: 48,
 };
 
 function slotGrid(random) {
@@ -44,10 +46,11 @@ export function buildSceneObjects(theme, busy, random) {
       kind,
       x: Math.round(slots[i].x),
       y: Math.round(slots[i].y),
-      s: (KIND_SIZE[kind] || 36) * randomRange(random, 0.92, 1.12),
+      s: (KIND_SIZE[kind] || 42) * randomRange(random, 0.94, 1.1),
       color: randomPick(random, OBJECT_COLORS),
       variant: Math.floor(random() * 3),
       flip: random() < 0.5 ? -1 : 1,
+      rot: 0, shadow: true, striped: false,
     });
   }
   return objects.sort((a, b) => a.y - b.y);

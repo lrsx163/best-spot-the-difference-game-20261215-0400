@@ -1,20 +1,21 @@
-// Mirror Isles bootstrap: twin-panel play, streak + FEVER scoring, Diff Atlas
-// tray and recap, perfect-island badge, hint pulse, zoom lens, campaign map,
-// blitz and daily modes, keyboard cursor and screenshot staging.
+// Mirror Isles bootstrap: 8 scenes, 16 levels, 145 differences, 9 twin-tricks.
+// Twin-panel play, streak + FEVER + chain time-bank scoring, Diff Atlas tray
+// and recap, perfect-island badge, hint pulse, zoom lens, campaign map, blitz
+// and daily modes, keyboard cursor and screenshot staging — 12 systems.
 
 import { createAudioSynth } from "./audioSynth.js";
 import { loadProgress, renderCampaignMap, saveProgress, unlockedLevelCount } from "./campaignMap.js";
 import { diffKindMeta, renderAtlasRecap, renderAtlasTray } from "./diffAtlas.js";
-import { generateDifferences } from "./differenceGenerator.js";
+import { CHANGE_KINDS, generateDifferences } from "./differenceGenerator.js";
 import { paintScene } from "./drawObjects.js";
 import { dailySeed, makeSeededRandom } from "./random.js";
 import { PANEL_HEIGHT, PANEL_WIDTH, buildSceneObjects } from "./sceneObjects.js";
 import {
   FEVER_EXTRA_SECONDS, FIND_TIME_BONUS, HINT_SCORE_COST, PERFECT_ISLAND_BONUS,
-  WRONG_CLICK_SECONDS, formatClock, isFever, isPerfectIsland, pointsForFind,
-  starRating, streakMultiplier,
+  WRONG_CLICK_SECONDS, chainBankSeconds, formatClock, isFever, isPerfectIsland,
+  pointsForFind, starRating, streakMultiplier,
 } from "./scoring.js";
-import { CAMPAIGN, THEMES, levelTitle } from "./themes.js";
+import { CAMPAIGN, THEMES, TOTAL_DIFFERENCES, levelTitle } from "./themes.js";
 
 const audio = createAudioSynth();
 const progress = loadProgress();
@@ -84,8 +85,8 @@ function startCampaignLevel(levelIndex, seedOverride) {
   });
   elements.levelName.textContent = levelTitle(levelIndex);
   elements.levelHint.textContent =
-    "Find " + level.diffs + " differences · click either picture · wrong −" +
-    WRONG_CLICK_SECONDS + "s · 🔥 FEVER at ×3 streak · 📖 collect the Diff Atlas";
+    "Find " + level.diffs + " of " + TOTAL_DIFFERENCES + " · 9 tricks · wrong −" +
+    WRONG_CLICK_SECONDS + "s · 🔥 FEVER ×3 · ⏱ chain bank +10s · 📖 Diff Atlas";
   updateHud();
 }
 
@@ -102,7 +103,7 @@ function startBlitz(seedOverride) {
 function nextBlitzScene(seed) {
   const themeIndex = seed % THEMES.length;
   startScene({
-    mode: "blitz", themeIndex, diffs: 5, seconds: state.secondsLeft || 90,
+    mode: "blitz", themeIndex, diffs: 6, seconds: state.secondsLeft || 90,
     busy: 1, subtle: 1, seed,
   });
   elements.levelName.textContent = "⚡ BLITZ · " + state.theme.icon + " " + state.theme.name;
@@ -114,11 +115,11 @@ function startDaily() {
   const seed = dailySeed();
   state.score = 0;
   startScene({
-    mode: "daily", themeIndex: seed % THEMES.length, diffs: 8, seconds: 150,
+    mode: "daily", themeIndex: seed % THEMES.length, diffs: 10, seconds: 150,
     busy: 2, subtle: 1, seed,
   });
   elements.levelName.textContent = "📅 Daily Twin · " + state.theme.icon + " " + state.theme.name;
-  elements.levelHint.textContent = "Same twin for everyone today · 8 differences";
+  elements.levelHint.textContent = "Same twin for everyone today · 10 differences · 9 tricks";
   updateHud();
 }
 
@@ -156,7 +157,8 @@ function registerFind(index) {
   const points = pointsForFind(state.streak, state.secondsLeft);
   state.score += points;
   const fever = isFever(state.streak);
-  const bonusSeconds = FIND_TIME_BONUS + (fever ? FEVER_EXTRA_SECONDS : 0);
+  const banked = chainBankSeconds(state.streak);
+  const bonusSeconds = FIND_TIME_BONUS + (fever ? FEVER_EXTRA_SECONDS : 0) + banked;
   state.secondsLeft = Math.min(state.secondsLeft + bonusSeconds, state.secondsTotal + 30);
   if (state.hintIndex === index) state.hintIndex = -1;
   audio.foundChime(state.streak);
@@ -164,7 +166,8 @@ function registerFind(index) {
   setToast(
     meta.icon + " " + capitalize(diff.label) + "!  +" + points +
     "  ·  streak ×" + streakMultiplier(state.streak) +
-    (fever ? "  ·  🔥 FEVER +" + bonusSeconds + "s" : "  ·  +" + bonusSeconds + "s")); 
+    (banked ? "  ·  ⏱ CHAIN BANK +" + banked + "s" : "") +
+    (fever ? "  ·  🔥 FEVER +" + bonusSeconds + "s" : "  ·  +" + bonusSeconds + "s"));
   updateHud();
   if (remainingCount() === 0) finishScene();
   return "found";
@@ -531,17 +534,18 @@ function preFind(count, score, streak, secondsLeft) {
 
 function stageShot() {
   if (shotMode === "cover") {
-    startCampaignLevel(6, 1644);
-    preFind(6, 3850, 6, 41);
-    setToast("🎨 The boat changed color!  +650  ·  streak ×5  ·  🔥 FEVER +5s");
+    // Final level mid-chain: 10 of 12 ringed, LEFT 2, FEVER lit, clock tight.
+    startCampaignLevel(15, 20261216);
+    preFind(10, 7850, 10, 44);
+    setToast("🦓 The pumpkin gained stripes!  +700  ·  streak ×5  ·  🔥 FEVER +5s");
   } else if (shotMode === "map") {
     startCampaignLevel(2, 777);
-    progress.stars = [3, 3, 2, 3, 2, 1, 0, 0, 0, 0, 0, 0];
-    progress.bestScore = 4820;
+    progress.stars = [3, 3, 2, 3, 2, 3, 1, 2, 3, 2, 1, 0, 0, 0, 0, 0];
+    progress.bestScore = 7850;
     openMap();
   } else if (shotMode === "hard") {
-    startCampaignLevel(9, 31415926);
-    preFind(5, 3420, 5, 96);
+    startCampaignLevel(14, 31415926);
+    preFind(8, 5980, 8, 71);
     state.hintsLeft = 2;
     state.hintsUsed = 1;
     state.hintIndex = state.differences.findIndex((_, i) => !state.found.has(i));
@@ -557,7 +561,7 @@ function stageShot() {
       state.lensView = { canvas: elements.panelB, x: diff.x, y: diff.y, clientX, clientY };
     });
   } else if (shotMode === "complete") {
-    startCampaignLevel(5, 55501);
+    startCampaignLevel(7, 55501);
     preFind(state.differences.length - 1, 3100, 6, 71);
     const last = state.differences.length - 1;
     state.found.add(last);
@@ -574,21 +578,44 @@ function stageShot() {
 function runSelfTest() {
   const results = [];
   const check = (name, ok) => results.push((ok ? "PASS " : "FAIL ") + name);
+  check("eight scenes sixteen levels 145 diffs",
+    THEMES.length === 8 && CAMPAIGN.length === 16 && TOTAL_DIFFERENCES === 145);
+  check("nine trick kinds", CHANGE_KINDS.length === 9);
+  const kindsSeen = new Set();
   for (let themeIndex = 0; themeIndex < THEMES.length; themeIndex++) {
     for (const seed of [11, 222, 3333]) {
       const random = makeSeededRandom(seed + themeIndex);
-      const base = buildSceneObjects(THEMES[themeIndex], 2, random);
-      const { differences } = generateDifferences(base, THEMES[themeIndex], 8, 2, random);
-      check("theme" + themeIndex + " seed" + seed + " eight diffs", differences.length === 8);
+      const base = buildSceneObjects(THEMES[themeIndex], 4, random);
+      const { differences } = generateDifferences(base, THEMES[themeIndex], 12, 2, random);
+      differences.forEach((diff) => kindsSeen.add(diff.kind));
+      check("theme" + themeIndex + " seed" + seed + " twelve diffs", differences.length === 12);
       let separated = true;
       for (let i = 0; i < differences.length; i++) {
         for (let j = i + 1; j < differences.length; j++) {
-          if (Math.hypot(differences[i].x - differences[j].x, differences[i].y - differences[j].y) <= 100) separated = false;
+          if (Math.hypot(differences[i].x - differences[j].x, differences[i].y - differences[j].y) <= 80) separated = false;
         }
       }
       check("theme" + themeIndex + " seed" + seed + " separated", separated);
     }
   }
+  check("all nine tricks generated", CHANGE_KINDS.every((kind) => kindsSeen.has(kind)));
+  // New-trick logic: tilted objects carry rotation, shadowless drop the shadow
+  // flag, striped carry the stripe flag — and the base scene stays untouched.
+  let trickFlagsOk = true;
+  for (let seed = 1; seed <= 40; seed++) {
+    const random = makeSeededRandom(seed * 131);
+    const base = buildSceneObjects(THEMES[seed % THEMES.length], 3, random);
+    const { twinObjects, differences } = generateDifferences(base, THEMES[seed % THEMES.length], 12, 2, random);
+    if (base.some((object) => object.rot !== 0 || object.shadow !== true || object.striped)) trickFlagsOk = false;
+    for (const diff of differences) {
+      if (diff.kind === "rotated" && !twinObjects.some((o) => Math.abs(o.rot) > 0.3)) trickFlagsOk = false;
+      if (diff.kind === "shadowless" && !twinObjects.some((o) => o.shadow === false)) trickFlagsOk = false;
+      if (diff.kind === "striped" && !twinObjects.some((o) => o.striped)) trickFlagsOk = false;
+    }
+  }
+  check("tilt shadowless striped flags real", trickFlagsOk);
+  check("chain bank every third find",
+    chainBankSeconds(3) === 10 && chainBankSeconds(6) === 10 && chainBankSeconds(4) === 0);
   const randomA = makeSeededRandom(99);
   const baseA = buildSceneObjects(THEMES[0], 0, randomA);
   const diffsA = generateDifferences(baseA, THEMES[0], 5, 0, randomA).differences;
@@ -620,6 +647,9 @@ function runSelfTest() {
   check("perfect island needs clean run",
     isPerfectIsland({ mistakes: 0, hintsUsed: 0 }) && !isPerfectIsland({ mistakes: 1, hintsUsed: 0 }));
   check("kind badges named", diffKindMeta("removed").verb === "VANISHED" && diffKindMeta("pattern").verb === "FLIPPED");
+  check("new kind badges named",
+    diffKindMeta("rotated").verb === "TILTED" && diffKindMeta("shadowless").verb === "NO SHADOW" &&
+    diffKindMeta("striped").verb === "STRIPED");
   const failed = results.filter((line) => line.startsWith("FAIL"));
   window.__selftest = { total: results.length, failed: failed.length, results };
   document.title = "SELFTEST " + (results.length - failed.length) + "/" + results.length;
