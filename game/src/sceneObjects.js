@@ -12,12 +12,12 @@ export const OBJECT_COLORS = [
 ];
 
 export const KIND_SIZE = {
-  house: 58, lighthouse: 46, boat: 52, lantern: 30, cat: 34, bird: 30, barrel: 32,
-  flag: 36, crate: 34, seagull: 32, stall: 58, tree: 52, umbrella: 46, flowerpot: 32,
-  dog: 38, window: 48, shelf: 52, teapot: 34, chair: 40, plant: 36, clock: 38,
-  mug: 28, cake: 36, dome: 58, telescope: 46, pine: 50, star: 28, planet: 40,
-  owl: 34, moon: 44, tent: 56, camel: 54, cactus: 40, palm: 54, sun: 46,
-  snowman: 44, sled: 44,
+  house: 66, lighthouse: 54, boat: 60, lantern: 36, cat: 40, bird: 36, barrel: 38,
+  flag: 42, crate: 40, seagull: 38, stall: 66, tree: 60, umbrella: 54, flowerpot: 38,
+  dog: 44, window: 56, shelf: 60, teapot: 40, chair: 46, plant: 42, clock: 44,
+  mug: 34, cake: 42, dome: 66, telescope: 54, pine: 58, star: 34, planet: 46,
+  owl: 40, moon: 50, tent: 64, camel: 62, cactus: 46, palm: 62, sun: 52,
+  snowman: 52, sled: 50,
 };
 
 function slotGrid(random) {

@@ -11,6 +11,14 @@ export function paintScene(ctx, theme, objects, seed) {
   for (const object of objects) paintObject(ctx, object);
 }
 
+function seededStream(seed) {
+  let state = (seed * 2654435761) >>> 0;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
 function paintBackdrop(ctx, theme, seed) {
   const sky = ctx.createLinearGradient(0, 0, 0, PANEL_HEIGHT);
   sky.addColorStop(0, theme.skyTop);
@@ -19,36 +27,151 @@ function paintBackdrop(ctx, theme, seed) {
   sky.addColorStop(1, theme.groundDark);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, PANEL_WIDTH, PANEL_HEIGHT);
-  // rolling hills / distant shore
-  ctx.fillStyle = theme.hill;
+  paintSunOrMoon(ctx, theme, seed);
+  paintClouds(ctx, theme, seed);
+  paintHillLayer(ctx, theme.hill, seed, 296, 34, 0.38);
+  paintHillLayer(ctx, theme.hill, seed + 41, 330, 26, 0.62);
+  paintSparkles(ctx, seed);
+  paintGroundTexture(ctx, theme, seed);
+  paintFestoonLights(ctx, theme, seed);
+}
+
+function paintSunOrMoon(ctx, theme, seed) {
+  const night = theme.id === "observatory" || theme.id === "harbor";
+  const x = 84 + (seed % 5) * 118;
+  const y = 74;
+  const glow = ctx.createRadialGradient(x, y, 8, x, y, 96);
+  glow.addColorStop(0, night ? "rgba(255,233,168,0.55)" : "rgba(255,210,63,0.6)");
+  glow.addColorStop(1, "rgba(255,210,63,0)");
+  ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.moveTo(0, 330);
-  for (let x = 0; x <= PANEL_WIDTH; x += 40) {
-    ctx.lineTo(x, 318 - Math.sin((x + seed % 97) / 90) * 26);
-  }
-  ctx.lineTo(PANEL_WIDTH, 360);
-  ctx.lineTo(0, 360);
-  ctx.closePath();
-  ctx.globalAlpha = 0.55;
+  ctx.arc(x, y, 96, 0, Math.PI * 2);
   ctx.fill();
-  ctx.globalAlpha = 1;
-  // scattered sparkle: stars, snow, sand glints or fireflies depending on theme
-  ctx.fillStyle = "rgba(255,255,255,0.75)";
-  let state = (seed * 2654435761) >>> 0;
-  for (let i = 0; i < 42; i++) {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    const x = state % PANEL_WIDTH;
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    const y = state % 300;
+  ctx.fillStyle = night ? "#ffe9a8" : "#ffd23f";
+  ctx.beginPath();
+  ctx.arc(x, y, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  if (night) {
+    ctx.fillStyle = theme.skyTop;
     ctx.beginPath();
-    ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+    ctx.arc(x + 15, y - 9, 28, 0, Math.PI * 2);
     ctx.fill();
   }
-  // ground path
-  ctx.fillStyle = "rgba(255,255,255,0.16)";
+}
+
+function paintClouds(ctx, theme, seed) {
+  const random = seededStream(seed + 7);
+  ctx.fillStyle = theme.id === "observatory" ? "rgba(120,140,210,0.35)" : "rgba(255,255,255,0.72)";
+  for (let i = 0; i < 5; i++) {
+    const x = 60 + random() * (PANEL_WIDTH - 120);
+    const y = 42 + random() * 120;
+    const s = 26 + random() * 22;
+    ctx.beginPath();
+    ctx.ellipse(x, y, s * 1.5, s * 0.52, 0, 0, Math.PI * 2);
+    ctx.ellipse(x - s * 0.7, y + s * 0.14, s * 0.85, s * 0.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + s * 0.72, y + s * 0.12, s * 0.9, s * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function paintHillLayer(ctx, color, seed, baseY, amp, alpha) {
+  ctx.fillStyle = color;
+  ctx.globalAlpha = alpha;
   ctx.beginPath();
-  ctx.ellipse(PANEL_WIDTH / 2, 478, 300, 34, 0, 0, Math.PI * 2);
+  ctx.moveTo(0, baseY + 40);
+  for (let x = 0; x <= PANEL_WIDTH; x += 32) {
+    ctx.lineTo(x, baseY - Math.sin((x + (seed % 97)) / 86) * amp - Math.cos(x / 150) * 10);
+  }
+  ctx.lineTo(PANEL_WIDTH, baseY + 52);
+  ctx.lineTo(0, baseY + 52);
+  ctx.closePath();
   ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+function paintSparkles(ctx, seed) {
+  const random = seededStream(seed);
+  ctx.fillStyle = "rgba(255,255,255,0.8)";
+  for (let i = 0; i < 46; i++) {
+    const x = random() * PANEL_WIDTH;
+    const y = random() * 300;
+    ctx.beginPath();
+    ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function paintGroundTexture(ctx, theme, seed) {
+  const random = seededStream(seed + 13);
+  // winding light path across the ground so the lower scene reads as a place
+  ctx.fillStyle = "rgba(255,255,255,0.18)";
+  ctx.beginPath();
+  ctx.ellipse(PANEL_WIDTH / 2, 482, 312, 36, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(PANEL_WIDTH / 2 - 90, 392, 250, 24, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // waves, grass tufts, floorboards or snow drifts, drawn as bold arcs
+  ctx.strokeStyle = "rgba(255,255,255,0.4)";
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = "round";
+  for (let i = 0; i < 26; i++) {
+    const x = 26 + random() * (PANEL_WIDTH - 52);
+    const y = 348 + random() * 152;
+    const w = 15 + random() * 20;
+    ctx.beginPath();
+    ctx.arc(x, y, w, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.stroke();
+  }
+  // scattered ground flowers / pebbles in the theme accent
+  ctx.fillStyle = theme.accent;
+  for (let i = 0; i < 18; i++) {
+    const x = 22 + random() * (PANEL_WIDTH - 44);
+    const y = 356 + random() * 146;
+    ctx.beginPath();
+    ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function paintFestoonLights(ctx, theme, seed) {
+  // Two swags of bunting + glowing bulbs across the top: instant festival depth.
+  const bulbColors = ["#e5484d", "#ffd23f", "#3fd68f", "#2ea8c9", "#ef7aa5", "#f2a65a"];
+  for (const [x0, x1, sag] of [[-10, 330, 54], [310, 650, 54]]) {
+    ctx.strokeStyle = "rgba(24,28,48,0.65)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x0, 6);
+    ctx.quadraticCurveTo((x0 + x1) / 2, sag + 34, x1, 6);
+    ctx.stroke();
+    for (let i = 1; i < 8; i++) {
+      const t = i / 8;
+      const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * ((x0 + x1) / 2) + t * t * x1;
+      const y = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * (sag + 34) + t * t * 6;
+      const color = bulbColors[(i + (seed % 3)) % bulbColors.length];
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x - 11, y + 2);
+      ctx.lineTo(x + 11, y + 2);
+      ctx.lineTo(x, y + 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,246,200,0.95)";
+      ctx.beginPath();
+      ctx.arc(x, y + 30, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.fillStyle = theme.accent;
+  ctx.globalAlpha = 0.9;
+  ctx.fillRect(0, 0, PANEL_WIDTH, 5);
+  ctx.globalAlpha = 1;
 }
 
 function outline(ctx, width = 3.5) {
@@ -61,19 +184,45 @@ function outline(ctx, width = 3.5) {
 function patternBadge(ctx, object) {
   const { x, y, s, variant } = object;
   ctx.save();
-  if (variant === 1) {
-    ctx.fillStyle = "rgba(255,255,255,0.9)";
-    for (const dx of [-0.34, 0, 0.34]) {
-      ctx.beginPath();
-      ctx.arc(x + dx * s, y + s * 0.34, s * 0.11, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else if (variant === 2) {
-    ctx.strokeStyle = "rgba(255,255,255,0.95)";
-    ctx.lineWidth = 4;
+  if (variant === 0) {
+    // star badge
+    ctx.fillStyle = "#ffd23f";
     ctx.beginPath();
-    ctx.moveTo(x - s * 0.45, y + s * 0.42);
-    ctx.lineTo(x + s * 0.45, y + s * 0.42);
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? s * 0.09 : s * 0.2;
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const px = x + Math.cos(a) * r;
+      const py = y + s * 0.36 + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+  } else if (variant === 1) {
+    ctx.fillStyle = "rgba(255,255,255,0.95)";
+    for (const dx of [-0.36, 0, 0.36]) {
+      ctx.beginPath();
+      ctx.arc(x + dx * s, y + s * 0.36, s * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+    }
+  } else {
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.48, y + s * 0.44);
+    ctx.lineTo(x + s * 0.48, y + s * 0.44);
+    ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.48, y + s * 0.52);
+    ctx.lineTo(x + s * 0.48, y + s * 0.52);
     ctx.stroke();
   }
   ctx.restore();

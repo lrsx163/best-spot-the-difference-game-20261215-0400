@@ -55,13 +55,14 @@ function applyChange(change, target, twinObject, twin, theme, subtle, random) {
     return { x: target.x, y: target.y, r: target.s + 16, kind: change, label: label + " vanished" };
   }
   if (change === "recolored") {
-    let next = randomPick(random, OBJECT_COLORS);
-    if (next === target.color) next = OBJECT_COLORS[(OBJECT_COLORS.indexOf(next) + 3) % OBJECT_COLORS.length];
-    twinObject.color = next;
+    // Jump at least four hues around the palette so the repaint always shouts.
+    const from = Math.max(0, OBJECT_COLORS.indexOf(target.color));
+    const jump = 4 + Math.floor(random() * 3);
+    twinObject.color = OBJECT_COLORS[(from + jump) % OBJECT_COLORS.length];
     return { x: target.x, y: target.y, r: target.s + 16, kind: change, label: label + " changed color" };
   }
   if (change === "moved") {
-    const shift = subtle >= 2 ? 44 : 62;
+    const shift = subtle >= 2 ? 52 : 74;
     twinObject.x = clamp(target.x + (target.x < PANEL_WIDTH / 2 ? shift : -shift), 56, PANEL_WIDTH - 56);
     twinObject.y = clamp(target.y + (random() < 0.5 ? -18 : 18), 70, PANEL_HEIGHT - 60);
     return {
@@ -73,7 +74,7 @@ function applyChange(change, target, twinObject, twin, theme, subtle, random) {
     };
   }
   if (change === "resized") {
-    twinObject.s = target.s * (subtle >= 2 ? 1.38 : 1.55);
+    twinObject.s = target.s * (subtle >= 2 ? 1.45 : 1.68);
     return { x: target.x, y: target.y, r: twinObject.s + 16, kind: change, label: label + " grew" };
   }
   if (change === "pattern") {
@@ -93,7 +94,7 @@ function makeAddedObject(theme, x, y, id, random) {
   const kind = randomPick(random, theme.extraKinds);
   return {
     id, kind, x: Math.round(x), y: Math.round(y),
-    s: 34 + random() * 10,
+    s: 42 + random() * 10,
     color: randomPick(random, OBJECT_COLORS),
     variant: Math.floor(random() * 3),
     flip: random() < 0.5 ? -1 : 1,

@@ -1,0 +1,59 @@
+// Difference Atlas: every kind of twin-trick gets a named badge — vanished,
+// appeared, recolored, moved, grew, pattern-flipped. Found tricks collect into
+// the atlas tray under the panels; the level recap replays the full set, so a
+// player learns what kinds of differences are still hiding.
+
+export const DIFF_KIND_META = {
+  removed: { icon: "👻", verb: "VANISHED", color: "#9fd8e8" },
+  added: { icon: "✨", verb: "APPEARED", color: "#3fd68f" },
+  recolored: { icon: "🎨", verb: "RECOLORED", color: "#ef7aa5" },
+  moved: { icon: "🧭", verb: "MOVED", color: "#ffd23f" },
+  resized: { icon: "🔎", verb: "GREW", color: "#f2a65a" },
+  pattern: { icon: "🌀", verb: "FLIPPED", color: "#7a5fd0" },
+};
+
+export function diffKindMeta(kind) {
+  return DIFF_KIND_META[kind] || { icon: "✓", verb: "FOUND", color: "#3fd68f" };
+}
+
+export function atlasChipHtml(diff, found) {
+  if (!found) {
+    return '<span class="atlasChip hiddenChip" title="Still hiding">? ? ?</span>';
+  }
+  const meta = diffKindMeta(diff.kind);
+  return (
+    '<span class="atlasChip" style="border-color:' + meta.color + '">' +
+    meta.icon + " " + meta.verb + "</span>"
+  );
+}
+
+export function renderAtlasTray(trayElement, differences, foundSet) {
+  const foundCount = foundSet.size;
+  let html =
+    '<span class="atlasTitle">📖 DIFF ATLAS ' + foundCount + "/" + differences.length + "</span>";
+  differences.forEach((diff, index) => {
+    html += atlasChipHtml(diff, foundSet.has(index));
+  });
+  trayElement.innerHTML = html;
+}
+
+export function renderAtlasRecap(recapElement, differences) {
+  let html = '<div class="atlasTitle">📖 DIFF ATLAS — every trick this island played</div>';
+  html += '<div class="recapChips">';
+  for (const diff of differences) {
+    const meta = diffKindMeta(diff.kind);
+    html +=
+      '<span class="atlasChip bigChip" style="border-color:' + meta.color + '">' +
+      meta.icon + " " + diff.label.replace(/^the |^a new /, "") + "</span>";
+  }
+  html += "</div>";
+  recapElement.innerHTML = html;
+}
+
+export function atlasKindsCollected(differences, foundSet) {
+  const kinds = new Set();
+  differences.forEach((diff, index) => {
+    if (foundSet.has(index)) kinds.add(diff.kind);
+  });
+  return kinds.size;
+}

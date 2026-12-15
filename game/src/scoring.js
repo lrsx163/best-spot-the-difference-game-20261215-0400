@@ -1,4 +1,7 @@
-// Scoring systems: streak multiplier, time bonuses, hint cost and the 1–3 star rating.
+// Scoring systems: streak multiplier, FEVER chain bonus, perfect-island badge,
+// time bonuses, hint cost and the 1–3 star rating. Chained finds without a
+// mistake light the FEVER meter: from a 3-streak every find pays a flat bonus
+// and +2 extra seconds, so fast clean play visibly snowballs.
 
 export function streakMultiplier(streak) {
   if (streak >= 6) return 5;
@@ -8,8 +11,22 @@ export function streakMultiplier(streak) {
   return 1;
 }
 
+export const FEVER_STREAK = 3;
+export const FEVER_BONUS_POINTS = 150;
+export const FEVER_EXTRA_SECONDS = 2;
+export const PERFECT_ISLAND_BONUS = 500;
+
+export function isFever(streak) {
+  return streak >= FEVER_STREAK;
+}
+
 export function pointsForFind(streak, secondsLeft) {
-  return 100 * streakMultiplier(streak) + Math.min(50, Math.floor(secondsLeft / 4));
+  const base = 100 * streakMultiplier(streak) + Math.min(50, Math.floor(secondsLeft / 4));
+  return base + (isFever(streak) ? FEVER_BONUS_POINTS : 0);
+}
+
+export function isPerfectIsland({ mistakes, hintsUsed }) {
+  return mistakes === 0 && hintsUsed === 0;
 }
 
 export const WRONG_CLICK_SECONDS = 5;
