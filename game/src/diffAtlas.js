@@ -31,12 +31,17 @@ export function atlasChipHtml(diff, found) {
   );
 }
 
+// Tray shows only the tricks already caught, one headline row — the full
+// set with names replays in the level recap, so the play screen stays clean.
 export function renderAtlasTray(trayElement, differences, foundSet) {
   const foundCount = foundSet.size;
   let html =
     '<span class="atlasTitle">📖 DIFF ATLAS ' + foundCount + "/" + differences.length + "</span>";
+  if (foundCount === 0) {
+    html += '<span class="atlasChip hiddenChip">catch a trick to collect it</span>';
+  }
   differences.forEach((diff, index) => {
-    html += atlasChipHtml(diff, foundSet.has(index));
+    if (foundSet.has(index)) html += atlasChipHtml(diff, true);
   });
   trayElement.innerHTML = html;
 }

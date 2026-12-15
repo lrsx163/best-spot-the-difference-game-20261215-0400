@@ -1,6 +1,6 @@
 // Campaign map and saved progress: stars per island unlock the next twin.
 
-import { CAMPAIGN, THEMES, TOTAL_DIFFERENCES } from "./themes.js";
+import { CAMPAIGN, THEMES } from "./themes.js";
 
 const SAVE_KEY = "mirror-isles-progress-v1";
 
@@ -32,9 +32,8 @@ export function renderCampaignMap(gridElement, summaryElement, progress, onPickL
   const totalStars = progress.stars.reduce((sum, stars) => sum + stars, 0);
   const unlocked = unlockedLevelCount(progress);
   summaryElement.textContent =
-    "★ " + totalStars + " / " + CAMPAIGN.length * 3 + " stars · " + unlocked + " of " +
-    CAMPAIGN.length + " levels open · " + TOTAL_DIFFERENCES + " differences · best score " +
-    progress.bestScore;
+    "★ " + totalStars + "/" + CAMPAIGN.length * 3 + " · " + unlocked + "/" +
+    CAMPAIGN.length + " LEVELS OPEN · BEST " + progress.bestScore;
   gridElement.innerHTML = "";
   CAMPAIGN.forEach((level, index) => {
     const theme = THEMES[level.theme];

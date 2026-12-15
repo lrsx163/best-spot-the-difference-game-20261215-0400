@@ -64,8 +64,8 @@ function paintSunOrMoon(ctx, theme, seed) {
 
 function paintClouds(ctx, theme, seed) {
   const random = seededStream(seed + 7);
-  ctx.fillStyle = theme.id === "observatory" ? "rgba(120,140,210,0.35)" : "rgba(255,255,255,0.72)";
-  for (let i = 0; i < 5; i++) {
+  ctx.fillStyle = theme.id === "observatory" ? "rgba(120,140,210,0.3)" : "rgba(255,255,255,0.5)";
+  for (let i = 0; i < 4; i++) {
     const x = 60 + random() * (PANEL_WIDTH - 120);
     const y = 42 + random() * 120;
     const s = 26 + random() * 22;
@@ -94,8 +94,8 @@ function paintHillLayer(ctx, color, seed, baseY, amp, alpha) {
 
 function paintSparkles(ctx, seed) {
   const random = seededStream(seed);
-  ctx.fillStyle = "rgba(255,255,255,0.8)";
-  for (let i = 0; i < 46; i++) {
+  ctx.fillStyle = "rgba(255,255,255,0.65)";
+  for (let i = 0; i < 18; i++) {
     const x = random() * PANEL_WIDTH;
     const y = random() * 300;
     ctx.beginPath();
@@ -174,7 +174,7 @@ function paintFestoonLights(ctx, theme, seed) {
   ctx.globalAlpha = 1;
 }
 
-function outline(ctx, width = 3.5) {
+function outline(ctx, width = 4.5) {
   ctx.lineWidth = width;
   ctx.strokeStyle = INK;
   ctx.lineJoin = "round";

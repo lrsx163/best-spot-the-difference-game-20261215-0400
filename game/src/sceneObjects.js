@@ -12,23 +12,25 @@ export const OBJECT_COLORS = [
 ];
 
 // Bold sizes only: every object reads at a glance, even in a small cell.
+// v4 clarity pass: objects grew ~15% and the slot grid spread wider, so the
+// twin panels stay readable with found rings on top.
 export const KIND_SIZE = {
-  house: 70, lighthouse: 58, boat: 64, lantern: 42, cat: 46, bird: 42, barrel: 44,
-  flag: 48, crate: 46, seagull: 44, stall: 70, tree: 64, umbrella: 58, flowerpot: 44,
-  dog: 50, window: 60, shelf: 64, teapot: 46, chair: 52, plant: 48, clock: 50,
-  mug: 42, cake: 48, dome: 70, telescope: 58, pine: 62, star: 42, planet: 52,
-  owl: 46, moon: 54, tent: 68, camel: 66, cactus: 52, palm: 66, sun: 56,
-  snowman: 56, sled: 54, fish: 52, turtle: 58, coral: 54, shell: 46, anchor: 54,
-  ferris: 72, balloon: 56, pumpkin: 50, kite: 52, mushroom: 48,
+  house: 80, lighthouse: 66, boat: 74, lantern: 48, cat: 54, bird: 48, barrel: 50,
+  flag: 54, crate: 52, seagull: 50, stall: 80, tree: 74, umbrella: 66, flowerpot: 50,
+  dog: 58, window: 68, shelf: 72, teapot: 52, chair: 60, plant: 54, clock: 56,
+  mug: 48, cake: 54, dome: 80, telescope: 66, pine: 70, star: 48, planet: 60,
+  owl: 52, moon: 62, tent: 78, camel: 76, cactus: 60, palm: 76, sun: 64,
+  snowman: 64, sled: 62, fish: 60, turtle: 66, coral: 62, shell: 52, anchor: 62,
+  ferris: 82, balloon: 64, pumpkin: 58, kite: 60, mushroom: 54,
 };
 
 function slotGrid(random) {
   const slots = [];
-  const rows = [118, 228, 338, 442];
-  const cols = [78, 196, 320, 444, 562];
+  const rows = [112, 224, 336, 444];
+  const cols = [76, 196, 320, 444, 564];
   for (const y of rows) {
     for (const x of cols) {
-      slots.push({ x: x + randomRange(random, -16, 16), y: y + randomRange(random, -12, 12) });
+      slots.push({ x: x + randomRange(random, -10, 10), y: y + randomRange(random, -8, 8) });
     }
   }
   return shuffleWith(random, slots);

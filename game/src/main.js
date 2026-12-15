@@ -1,7 +1,8 @@
 // Mirror Isles bootstrap: 8 scenes, 16 levels, 145 differences, 9 twin-tricks.
 // Twin-panel play, streak + FEVER + chain time-bank scoring, Diff Atlas tray
 // and recap, perfect-island badge, hint pulse, zoom lens, campaign map, blitz
-// and daily modes, keyboard cursor and screenshot staging — 12 systems.
+// and daily modes, keyboard cursor and screenshot staging. v4 clarity pass:
+// headline HUD, bigger objects, wider difference spacing, one-row atlas tray.
 
 import { createAudioSynth } from "./audioSynth.js";
 import { loadProgress, renderCampaignMap, saveProgress, unlockedLevelCount } from "./campaignMap.js";
@@ -26,8 +27,8 @@ const elements = {};
 for (const id of [
   "panelA", "panelB", "wrapA", "wrapB", "remainingValue", "scoreValue", "streakValue",
   "feverBadge", "atlasTray", "atlasRecap", "perfectBadge",
-  "timerBar", "timerClock", "hintBtn", "hintCount", "zoomBtn", "pauseBtn", "mapBtn",
-  "soundBtn", "levelName", "levelHint", "toast", "lens", "titleOverlay", "mapOverlay",
+  "timerBar", "timerClock", "hintBtn", "hintCount", "zoomBtn", "mapBtn",
+  "levelName", "levelHint", "toast", "lens", "titleOverlay", "mapOverlay",
   "mapGrid", "mapSummary", "completeOverlay", "completeTitle", "completeStars", "sumTime",
   "sumAccuracy", "sumStreak", "sumScore", "completeNote", "overOverlay", "overTitle",
   "overNote", "overFound", "overScore", "pauseOverlay",
@@ -84,9 +85,7 @@ function startCampaignLevel(levelIndex, seedOverride) {
     seed: seedOverride ?? (100000 + levelIndex * 7919 + Math.floor(Math.random() * 60000)),
   });
   elements.levelName.textContent = levelTitle(levelIndex);
-  elements.levelHint.textContent =
-    "Find " + level.diffs + " of " + TOTAL_DIFFERENCES + " · 9 tricks · wrong −" +
-    WRONG_CLICK_SECONDS + "s · 🔥 FEVER ×3 · ⏱ chain bank +10s · 📖 Diff Atlas";
+  elements.levelHint.textContent = "FIND " + level.diffs + " DIFFERENCES";
   updateHud();
 }
 
@@ -107,7 +106,7 @@ function nextBlitzScene(seed) {
     busy: 1, subtle: 1, seed,
   });
   elements.levelName.textContent = "⚡ BLITZ · " + state.theme.icon + " " + state.theme.name;
-  elements.levelHint.textContent = "Clear the scene for the next twin · +" + FIND_TIME_BONUS + "s per find";
+  elements.levelHint.textContent = "CLEAR THE SCENE · +" + FIND_TIME_BONUS + "s PER FIND";
   updateHud();
 }
 
@@ -119,7 +118,7 @@ function startDaily() {
     busy: 2, subtle: 1, seed,
   });
   elements.levelName.textContent = "📅 Daily Twin · " + state.theme.icon + " " + state.theme.name;
-  elements.levelHint.textContent = "Same twin for everyone today · 10 differences · 9 tricks";
+  elements.levelHint.textContent = "FIND 10 DIFFERENCES";
   updateHud();
 }
 
@@ -166,8 +165,8 @@ function registerFind(index) {
   setToast(
     meta.icon + " " + capitalize(diff.label) + "!  +" + points +
     "  ·  streak ×" + streakMultiplier(state.streak) +
-    (banked ? "  ·  ⏱ CHAIN BANK +" + banked + "s" : "") +
-    (fever ? "  ·  🔥 FEVER +" + bonusSeconds + "s" : "  ·  +" + bonusSeconds + "s"));
+    (banked ? "  ·  ⏱ +" + banked + "s" : "") +
+    (fever ? "  ·  🔥 FEVER" : ""));
   updateHud();
   if (remainingCount() === 0) finishScene();
   return "found";
@@ -183,7 +182,7 @@ function registerMistake(panel, x, y) {
   void wrap.offsetWidth;
   wrap.classList.add("shake");
   audio.wrongBuzz();
-  setToast("✗ Not a difference — −" + WRONG_CLICK_SECONDS + "s, streak lost");
+  setToast("✗ Not a difference — −" + WRONG_CLICK_SECONDS + "s");
   updateHud();
   if (state.secondsLeft <= 0) finishTimeout();
   return "wrong";
@@ -199,7 +198,7 @@ function useHint() {
   state.hintIndex = unfound[Math.floor(Math.random() * unfound.length)];
   state.hintUntil = performance.now() + 3000;
   audio.hintPulse();
-  setToast("💡 Hint pulse — follow the rings (−" + HINT_SCORE_COST + " pts)");
+  setToast("💡 Hint pulse — follow the rings");
   updateHud();
   return true;
 }
@@ -243,9 +242,9 @@ function finishScene() {
   elements.sumStreak.textContent = "×" + streakMultiplier(state.bestStreak);
   elements.sumScore.textContent = state.score;
   elements.completeNote.textContent =
-    state.differences.length + " differences found · " + state.mistakes + " wrong clicks · " +
-    state.hintsUsed + " hints · " + formatClock(state.secondsLeft) + " to spare" +
-    (perfect ? " · 🏅 perfect island +" + PERFECT_ISLAND_BONUS : "");
+    state.differences.length + "/" + state.differences.length + " found · " +
+    state.mistakes + " wrong · " + state.hintsUsed + " hints · " +
+    formatClock(state.secondsLeft) + " to spare";
   elements.perfectBadge.classList.toggle("on", perfect);
   renderAtlasRecap(elements.atlasRecap, state.differences);
   document.getElementById("nextBtn").textContent =
@@ -318,13 +317,13 @@ function drawPanel(canvas, objects, panel, now) {
     if (state.found.has(index)) {
       const age = Math.min(1, (now - (state.foundAt.get(index) || 0)) / 320);
       const pop = 1 + (1 - age) * 0.45;
-      drawRing(ctx, center.x, center.y, center.r * 0.86 * pop, "#22c55e", 9);
-      drawRing(ctx, center.x, center.y, center.r * 0.86 * pop + 8, "rgba(255,255,255,0.95)", 3.5);
-      const badgeX = center.x + center.r * 0.62;
-      const badgeY = center.y - center.r * 0.62;
+      drawRing(ctx, center.x, center.y, center.r * 0.8 * pop, "#22c55e", 8);
+      drawRing(ctx, center.x, center.y, center.r * 0.8 * pop + 7, "rgba(255,255,255,0.95)", 3.5);
+      const badgeX = center.x + center.r * 0.57;
+      const badgeY = center.y - center.r * 0.57;
       ctx.fillStyle = "#22c55e";
       ctx.beginPath();
-      ctx.arc(badgeX, badgeY, 17, 0, Math.PI * 2);
+      ctx.arc(badgeX, badgeY, 15, 0, Math.PI * 2);
       ctx.fill();
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#ffffff";
@@ -339,8 +338,8 @@ function drawPanel(canvas, objects, panel, now) {
       ctx.stroke();
     } else if (index === state.hintIndex && now < state.hintUntil) {
       const phase = (now % 900) / 900;
-      drawRing(ctx, center.x, center.y, center.r * 0.86 + phase * 26, "rgba(255,217,122," + (1 - phase) + ")", 6);
-      drawRing(ctx, center.x, center.y, center.r * 0.86, "#ffd97a", 5);
+      drawRing(ctx, center.x, center.y, center.r * 0.8 + phase * 26, "rgba(255,217,122," + (1 - phase) + ")", 6);
+      drawRing(ctx, center.x, center.y, center.r * 0.8, "#ffd97a", 5);
     }
   });
   if (state.wrongMark && state.wrongMark.panel === panel && now < state.wrongMark.until) {
@@ -482,11 +481,7 @@ function togglePause() {
 
 elements.hintBtn.addEventListener("click", useHint);
 elements.zoomBtn.addEventListener("click", toggleZoom);
-elements.pauseBtn.addEventListener("click", togglePause);
 elements.mapBtn.addEventListener("click", openMap);
-elements.soundBtn.addEventListener("click", () => {
-  elements.soundBtn.textContent = audio.toggleMuted() ? "🔇" : "🔊";
-});
 document.getElementById("playBtn").addEventListener("click", () => {
   audio.unlock();
   startCampaignLevel(Math.min(unlockedLevelCount(progress) - 1, CAMPAIGN.length - 1));
@@ -518,10 +513,34 @@ document.getElementById("overMapBtn").addEventListener("click", openMap);
 
 // ---- screenshot staging + headless self-test ----
 
-function preFind(count, score, streak, secondsLeft) {
-  for (let i = 0; i < count; i++) {
-    state.found.add(i);
-    state.foundAt.set(i, performance.now() - 2000);
+// Staging picks found differences spread across the panel with varied trick
+// kinds, so screenshot rings read as six clear wins instead of a green wall.
+function pickSpreadFound(count) {
+  const picked = [];
+  const kinds = new Set();
+  while (picked.length < Math.min(count, state.differences.length)) {
+    let best = -1;
+    let bestScore = -1;
+    state.differences.forEach((diff, index) => {
+      if (picked.includes(index)) return;
+      const nearest = picked.length
+        ? Math.min(...picked.map((p) =>
+            Math.hypot(state.differences[p].x - diff.x, state.differences[p].y - diff.y)))
+        : 400;
+      const score = nearest + (kinds.has(diff.kind) ? 0 : 70);
+      if (score > bestScore) { bestScore = score; best = index; }
+    });
+    picked.push(best);
+    kinds.add(state.differences[best].kind);
+  }
+  return picked;
+}
+
+function preFindSpread(count, score, streak, secondsLeft) {
+  const picked = pickSpreadFound(count);
+  for (const index of picked) {
+    state.found.add(index);
+    state.foundAt.set(index, performance.now() - 2000);
   }
   state.clicks = count;
   state.score = score;
@@ -530,29 +549,36 @@ function preFind(count, score, streak, secondsLeft) {
   state.secondsLeft = secondsLeft;
   state.elapsed = state.secondsTotal - secondsLeft;
   updateHud();
+  return picked;
 }
 
 function stageShot() {
   if (shotMode === "cover") {
-    // Final level mid-chain: 10 of 12 ringed, LEFT 2, FEVER lit, clock tight.
-    startCampaignLevel(15, 20261216);
-    preFind(10, 7850, 10, 44);
-    setToast("🦓 The pumpkin gained stripes!  +700  ·  streak ×5  ·  🔥 FEVER +5s");
+    // v4 cover, back to the clear language: 6 of 8 ringed, LEFT 2, FEVER lit.
+    const level = Number(params.get("level") ?? 5);
+    const seed = Number(params.get("seed") ?? 4242);
+    startCampaignLevel(level, seed);
+    const picked = preFindSpread(6, 3850, 6, 41);
+    const lastDiff = state.differences[picked[picked.length - 1]];
+    setToast(
+      diffKindMeta(lastDiff.kind).icon + " " + capitalize(lastDiff.label) +
+      "!  +650  ·  streak ×5  ·  🔥 FEVER");
   } else if (shotMode === "map") {
     startCampaignLevel(2, 777);
-    progress.stars = [3, 3, 2, 3, 2, 3, 1, 2, 3, 2, 1, 0, 0, 0, 0, 0];
+    progress.stars = [3, 3, 3, 3, 2, 3, 2, 3, 3, 2, 3, 2, 1, 0, 0, 0];
     progress.bestScore = 7850;
     openMap();
-  } else if (shotMode === "hard") {
-    startCampaignLevel(14, 31415926);
-    preFind(8, 5980, 8, 71);
+  } else if (shotMode === "blitz") {
+    // Blitz mid-run: 4 of 6 ringed, hint pulse + zoom lens on a hiding one.
+    startBlitz(20261217);
+    preFindSpread(4, 2400, 4, 38);
     state.hintsLeft = 2;
     state.hintsUsed = 1;
     state.hintIndex = state.differences.findIndex((_, i) => !state.found.has(i));
     state.hintUntil = performance.now() + 60000;
     state.zoomOn = true;
     updateHud();
-    setToast("💡 Hint pulse + 🔍 zoom lens — 4 still hiding · 🔥 FEVER");
+    setToast("⚡ BLITZ — 2 still hiding · 🔥 FEVER");
     requestAnimationFrame(() => {
       const diff = state.differences[state.hintIndex];
       const rect = elements.panelB.getBoundingClientRect();
@@ -562,8 +588,8 @@ function stageShot() {
     });
   } else if (shotMode === "complete") {
     startCampaignLevel(7, 55501);
-    preFind(state.differences.length - 1, 3100, 6, 71);
-    const last = state.differences.length - 1;
+    preFindSpread(state.differences.length - 1, 3850, 7, 71);
+    const last = state.differences.findIndex((_, i) => !state.found.has(i));
     state.found.add(last);
     state.foundAt.set(last, performance.now() - 2000);
     state.clicks = state.differences.length;
@@ -644,6 +670,22 @@ function runSelfTest() {
   check("fever lights at 3-streak", isFever(3) && !isFever(2) && pointsForFind(3, 60) > pointsForFind(2, 60));
   check("atlas tray collects finds", elements.atlasTray.textContent.includes("DIFF ATLAS"));
   check("atlas recap lists every trick", elements.atlasRecap.textContent.includes("DIFF ATLAS"));
+  check("atlas tray found-only one row", !elements.atlasTray.textContent.includes("? ? ?"));
+  check("level hint headline short", elements.levelHint.textContent.length <= 24);
+  startCampaignLevel(5, 4242);
+  const spread = pickSpreadFound(6);
+  let spreadMin = 999;
+  for (let i = 0; i < spread.length; i++) {
+    for (let j = i + 1; j < spread.length; j++) {
+      const a = state.differences[spread[i]];
+      const b = state.differences[spread[j]];
+      spreadMin = Math.min(spreadMin, Math.hypot(a.x - b.x, a.y - b.y));
+    }
+  }
+  check("cover staging six of eight spread", spread.length === 6 &&
+    state.differences.length === 8 && spreadMin > 120);
+  check("cover staging kinds varied",
+    new Set(spread.map((i) => state.differences[i].kind)).size >= 4);
   check("perfect island needs clean run",
     isPerfectIsland({ mistakes: 0, hintsUsed: 0 }) && !isPerfectIsland({ mistakes: 1, hintsUsed: 0 }));
   check("kind badges named", diffKindMeta("removed").verb === "VANISHED" && diffKindMeta("pattern").verb === "FLIPPED");
