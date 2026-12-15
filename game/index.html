@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirror Isles — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; background: #101c33; color: #f4ecd8; min-height: 100vh; }
+  #app { max-width: 1280px; margin: 0 auto; padding: 10px 14px 16px; }
+  header#hud { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: linear-gradient(180deg,#1d2f52,#16233f); border: 3px solid #d9a441; border-radius: 16px; padding: 8px 16px; }
+  #brand { font-size: 30px; font-weight: 900; letter-spacing: .5px; color: #ffd97a; text-shadow: 0 2px 0 #7a4d12; white-space: nowrap; }
+  #brand small { display:block; font-size: 12px; letter-spacing: 3px; color:#9fd8e8; text-shadow:none; }
+  .stat { text-align: center; min-width: 86px; }
+  .stat .label { font-size: 11px; letter-spacing: 2px; color: #9fd8e8; font-weight: 700; }
+  .stat .value { font-size: 30px; font-weight: 900; line-height: 1.05; }
+  #remainingValue { color: #ff8f6b; font-size: 40px; }
+  #streakValue { color: #ffd97a; }
+  #timerWrap { flex: 1 1 180px; min-width: 160px; }
+  #timerLabel { display:flex; justify-content:space-between; font-size:12px; letter-spacing:2px; color:#9fd8e8; font-weight:700; }
+  #timerClock { color:#fff; font-size:16px; letter-spacing:0; }
+  #timerBarOuter { height: 20px; background:#0a1224; border:2px solid #d9a441; border-radius: 10px; overflow:hidden; margin-top:3px; }
+  #timerBar { height:100%; width:100%; background: linear-gradient(90deg,#3fd68f,#ffd97a); border-radius: 8px; transition: width .2s linear; }
+  #timerBar.low { background: linear-gradient(90deg,#e5484d,#ff8f6b); }
+  .hudBtns { display:flex; gap:8px; flex-wrap:wrap; }
+  button { font: inherit; font-weight: 800; cursor: pointer; border: 2px solid #d9a441; background: #27406e; color: #ffe9b0; border-radius: 12px; padding: 9px 14px; font-size: 16px; }
+  button:hover { background: #33548c; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.on { background: #d9a441; color: #231603; }
+  #levelLine { display:flex; justify-content:space-between; align-items:baseline; padding: 8px 4px 6px; flex-wrap:wrap; gap:8px;}
+  #levelName { font-size: 26px; font-weight: 900; color:#fff; }
+  #levelHint { font-size: 16px; color:#cfe3f5; font-weight:700; }
+  #panels { display:flex; gap:14px; }
+  .panelWrap { flex:1 1 0; position:relative; }
+  .panelTag { position:absolute; top:10px; left:12px; z-index:3; background:rgba(10,18,36,.78); color:#ffd97a; font-weight:900; letter-spacing:2px; font-size:14px; padding:4px 12px; border-radius:999px; border:2px solid #d9a441; pointer-events:none;}
+  canvas.scene { width:100%; display:block; border:4px solid #d9a441; border-radius:16px; background:#87b5d6; cursor:crosshair; touch-action: manipulation; }
+  .panelWrap.shake canvas.scene { animation: shake .35s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+  #lens { position:fixed; width:190px; height:190px; border-radius:50%; border:5px solid #ffd97a; box-shadow:0 8px 30px rgba(0,0,0,.55); pointer-events:none; display:none; z-index:40; background:#000; }
+  #toast { min-height: 30px; text-align:center; font-size:20px; font-weight:900; color:#ffd97a; padding-top:6px; }
+  .overlay { position:fixed; inset:0; background:rgba(8,14,28,.72); display:none; align-items:center; justify-content:center; z-index:50; padding:18px; }
+  .overlay.show { display:flex; }
+  .card { background:linear-gradient(180deg,#20355c,#16233f); border:4px solid #d9a441; border-radius:22px; max-width:860px; width:100%; max-height:94vh; overflow:auto; padding:26px 34px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.6); }
+  .card h1 { font-size:54px; color:#ffd97a; text-shadow:0 3px 0 #7a4d12; }
+  .card h2 { font-size:40px; color:#ffd97a; }
+  .card p { font-size:19px; line-height:1.45; color:#e8f1fb; margin:10px 0; }
+  .card .bigBtn { font-size:23px; padding:14px 30px; margin:8px 6px; border-radius:16px; background:#d9a441; color:#231603; }
+  .card .ghostBtn { font-size:19px; padding:12px 22px; margin:8px 6px; }
+  #mapGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:16px 0; }
+  .mapNode { border:3px solid #d9a441; border-radius:16px; padding:12px 6px; background:#27406e; cursor:pointer; }
+  .mapNode.locked { opacity:.45; cursor:default; }
+  .mapNode .num { font-size:13px; letter-spacing:2px; color:#9fd8e8; font-weight:800; }
+  .mapNode .nm { font-size:19px; font-weight:900; color:#fff; line-height:1.15; min-height:44px; display:flex; align-items:center; justify-content:center;}
+  .mapNode .stars { font-size:26px; color:#ffd97a; letter-spacing:3px; }
+  .mapNode .diffs { font-size:14px; color:#cfe3f5; font-weight:700; }
+  .starsBig { font-size:84px; color:#ffd97a; letter-spacing:14px; text-shadow:0 4px 0 #7a4d12; line-height:1.1;}
+  .summaryGrid { display:flex; justify-content:center; gap:34px; flex-wrap:wrap; margin:12px 0; }
+  .summaryGrid .stat .value { font-size:42px; }
+  kbd { background:#0a1224; border:2px solid #9fd8e8; border-bottom-width:4px; border-radius:7px; padding:1px 8px; font-family:inherit; font-weight:800; }
+  @media (max-width: 760px) {
+    #panels { flex-direction:column; }
+    #brand { font-size:24px; }
+    .stat { min-width:64px; } .stat .value{font-size:24px;} #remainingValue{font-size:32px;}
+    #mapGrid { grid-template-columns:repeat(3,1fr); }
+    .card h1{font-size:38px;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div id="brand">MIRROR ISLES<small>SPOT THE DIFFERENCE</small></div>
+    <div class="stat"><div class="label">LEFT TO FIND</div><div class="value" id="remainingValue">5</div></div>
+    <div class="stat"><div class="label">SCORE</div><div class="value" id="scoreValue">0</div></div>
+    <div class="stat"><div class="label">STREAK</div><div class="value" id="streakValue">×1</div></div>
+    <div id="timerWrap">
+      <div id="timerLabel"><span>TIME</span><span id="timerClock">2:00</span></div>
+      <div id="timerBarOuter"><div id="timerBar"></div></div>
+    </div>
+    <div class="hudBtns">
+      <button id="hintBtn" title="Pulse one unfound difference (costs score)">💡 Hint <span id="hintCount">3</span></button>
+      <button id="zoomBtn" title="Zoom lens (Z)">🔍 Zoom lens</button>
+      <button id="pauseBtn" title="Pause (P)">⏸</button>
+      <button id="mapBtn" title="Campaign map (M)">🗺 Map</button>
+      <button id="soundBtn" title="Sound on/off">🔊</button>
+    </div>
+  </header>
+  <div id="levelLine">
+    <div id="levelName">Level 1 · Lantern Harbor</div>
+    <div id="levelHint">Click a difference on either picture · wrong click −5s &amp; streak lost</div>
+  </div>
+  <div id="panels">
+    <div class="panelWrap" id="wrapA"><div class="panelTag">ORIGINAL</div><canvas class="scene" id="panelA" width="640" height="520"></canvas></div>
+    <div class="panelWrap" id="wrapB"><div class="panelTag">TWIN</div><canvas class="scene" id="panelB" width="640" height="520"></canvas></div>
+  </div>
+  <div id="toast"></div>
+</div>
+<canvas id="lens" width="380" height="380"></canvas>
+
+<div class="overlay" id="titleOverlay">
+  <div class="card">
+    <h1>🏮 MIRROR ISLES 🏮</h1>
+    <p>Every island in the archipelago has a twin — almost. Two pictures, side by side,
+       hiding <b>5 to 10 differences</b>: a lantern gone, a boat repainted, a cat that moved.</p>
+    <p>Click either picture to ring a difference. Chain finds to raise your <b>streak multiplier</b>,
+       spend <b>hints</b> when stuck, and open the <b>zoom lens</b> for the sneaky ones.
+       A wrong click costs <b>5 seconds</b> and breaks your streak. Finish fast and clean for <b>3 stars</b>.</p>
+    <p><kbd>←↑↓→</kbd> move the ring cursor · <kbd>Enter</kbd> mark · <kbd>Tab</kbd> switch picture ·
+       <kbd>H</kbd> hint · <kbd>Z</kbd> zoom lens · <kbd>P</kbd> pause</p>
+    <button class="bigBtn" id="playBtn">▶ Play campaign</button>
+    <button class="ghostBtn" id="blitzBtn">⚡ Blitz 90s</button>
+    <button class="ghostBtn" id="dailyBtn">📅 Daily twin</button>
+    <p style="font-size:15px;color:#9fd8e8">12 levels · 6 twin islands · seeded scenes, same seed = same puzzle</p>
+  </div>
+</div>
+
+<div class="overlay" id="mapOverlay">
+  <div class="card">
+    <h2>🗺 Twin Island Map</h2>
+    <p id="mapSummary">Earn stars to unlock the next island.</p>
+    <div id="mapGrid"></div>
+    <button class="ghostBtn" id="mapBlitzBtn">⚡ Blitz 90s</button>
+    <button class="ghostBtn" id="mapDailyBtn">📅 Daily twin</button>
+    <button class="bigBtn" id="mapCloseBtn">Back</button>
+  </div>
+</div>
+
+<div class="overlay" id="completeOverlay">
+  <div class="card">
+    <h2 id="completeTitle">Island restored!</h2>
+    <div class="starsBig" id="completeStars">★★★</div>
+    <div class="summaryGrid">
+      <div class="stat"><div class="label">TIME</div><div class="value" id="sumTime">0:42</div></div>
+      <div class="stat"><div class="label">ACCURACY</div><div class="value" id="sumAccuracy">100%</div></div>
+      <div class="stat"><div class="label">BEST STREAK</div><div class="value" id="sumStreak">×5</div></div>
+      <div class="stat"><div class="label">SCORE</div><div class="value" id="sumScore">0</div></div>
+    </div>
+    <p id="completeNote"></p>
+    <button class="ghostBtn" id="replayBtn">↻ Replay</button>
+    <button class="ghostBtn" id="completeMapBtn">🗺 Map</button>
+    <button class="bigBtn" id="nextBtn">Next island ▶</button>
+  </div>
+</div>
+
+<div class="overlay" id="overOverlay">
+  <div class="card">
+    <h2 id="overTitle">The tide came in…</h2>
+    <p id="overNote">Time ran out with differences still hiding.</p>
+    <div class="summaryGrid">
+      <div class="stat"><div class="label">FOUND</div><div class="value" id="overFound">0/5</div></div>
+      <div class="stat"><div class="label">SCORE</div><div class="value" id="overScore">0</div></div>
+    </div>
+    <button class="ghostBtn" id="overMapBtn">🗺 Map</button>
+    <button class="bigBtn" id="retryBtn">↻ Try again</button>
+  </div>
+</div>
+
+<div class="overlay" id="pauseOverlay">
+  <div class="card">
+    <h2>⏸ Paused</h2>
+    <p>The twins wait for no one — except now.</p>
+    <button class="ghostBtn" id="pauseMapBtn">🗺 Map</button>
+    <button class="bigBtn" id="resumeBtn">▶ Resume</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
